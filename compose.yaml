@@ -1,0 +1,28 @@
+services:
+  smartbox-app:
+    image: ghcr.io/jandado/smartbox-app:${SMARTBOX_APP_TAG:-0.1.0-rc.1}
+    build:
+      context: .
+      dockerfile: Containerfile
+      args:
+        VERSION: ${SMARTBOX_APP_TAG:-0.1.0-rc.1}
+    ports:
+      # Keep the UI on the host loopback. For access from another machine,
+      # use an SSH tunnel; anything that reaches this port acts as the account.
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - smartbox-app-data:/data
+    environment:
+      XDG_CACHE_HOME: /data
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  smartbox-app-data:

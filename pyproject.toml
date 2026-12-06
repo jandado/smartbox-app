@@ -1,0 +1,57 @@
+[project]
+name = "smartbox-app"
+version = "0.1.0rc1"
+description = "A local web UI for the smartbox library: watch the live ws_user and REST traffic, map it to devices, and export the message log."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.14.2"
+authors = [{ name = "Jan Dado" }]
+keywords = ["smartbox", "haverland", "elnur", "heating", "diagnostics"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Web Environment",
+  "Framework :: AsyncIO",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Home Automation",
+]
+dependencies = [
+  "aiohttp>=3.9,<4",
+  "smartbox==3.3.0rc3",
+]
+
+[project.urls]
+Homepage = "https://github.com/jandado/smartbox-app"
+Source = "https://github.com/jandado/smartbox-app"
+Issues = "https://github.com/jandado/smartbox-app/issues"
+
+[project.scripts]
+smartbox-app = "smartbox_app.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/smartbox_app"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["AGENTS.md"]
+
+[dependency-groups]
+dev = [
+  "pytest",
+  "pytest-aiohttp",
+  "ruff",
+  "mypy",
+]
+
+[tool.ruff]
+line-length = 88
+
+[tool.mypy]
+python_version = "3.14"
+strict = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
