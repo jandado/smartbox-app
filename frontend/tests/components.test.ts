@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import App from '../src/App.svelte';
 import ControlRows from '../src/components/ControlRows.svelte';
 import Login from '../src/components/Login.svelte';
+import NodePanel from '../src/components/NodePanel.svelte';
 import Rail from '../src/components/Rail.svelte';
 import ScheduleEditor from '../src/components/ScheduleEditor.svelte';
 import Stream from '../src/components/Stream.svelte';
@@ -107,6 +108,91 @@ describe('Rail', () => {
 
     vi.advanceTimersByTime(700);
     expect(row!.classList.contains('poked')).toBe(false);
+  });
+
+  test('shows the live state setpoint over the stale login snapshot', () => {
+    ingest({
+      type: 'frame',
+      seq: 1,
+      ts: '2026-12-07T00:00:00.000Z',
+      dir: 'in',
+      kind: 'snapshot',
+      channel: 'ws',
+      body: [
+        {
+          name: 'Home',
+          devs: [
+            {
+              dev_id: 'd1',
+              name: 'Box',
+              devData: {
+                connected: true,
+                away_status: { away: false },
+                nodes: [
+                  {
+                    type: 'htr',
+                    addr: 0,
+                    name: 'Living',
+                    installed: true,
+                    status: { stemp: '19.0', units: 'C' },
+                    setup: { units: 'C' },
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    });
+    ui.state = {
+      type: 'state',
+      payload: {
+        mode: 'live',
+        power_limit_min: 1000,
+        power_limit_max: 60000,
+        uptime_s: 0,
+        homes: [],
+        devices: [
+          {
+            dev_id: 'd1',
+            name: 'Hall Box',
+            connected: true,
+            away: true,
+            power_limit: 0,
+            box_power_limit_available: true,
+            model_id: null,
+            sw_version: null,
+            serial_number: null,
+            nodes: [
+              {
+                key: 'htr/0',
+                type: 'htr',
+                addr: '0',
+                name: 'Living',
+                available: true,
+                revision: 2,
+                units: 'C',
+                target: 16,
+                setpoint_bounds: [5, 30],
+                status: { stemp: '16.0' },
+                setup: {},
+                prog: null,
+                version: null,
+                profile: null,
+                boost: null,
+                lock: null,
+                controls: [],
+                schedule: { kind: 'none', editable: false },
+                deadline: null,
+              },
+            ],
+          },
+        ],
+      },
+    } as unknown as typeof ui.state;
+
+    const { container } = render(Rail);
+    expect(container.querySelector('.ntemp')?.textContent).toContain('16.0');
   });
 });
 
@@ -323,6 +409,135 @@ describe('Stream', () => {
     expect(rows).toHaveLength(1);
     expect(rows[0]?.getAttribute('data-seq')).toBe('2');
     expect(rows[0]?.getAttribute('tabindex')).toBe('0');
+  });
+
+  test('keeps a long exchange error inside the result column', () => {
+    ingest({
+      type: 'frame',
+      seq: 3,
+      ts: '2026-12-07T00:00:03.000Z',
+      dir: 'out',
+      kind: 'exchange',
+      channel: 'rest',
+      body: {
+        method: 'get_power_limit',
+        path: 'devs/016312604b674d8450/htr_system/power_limit',
+        error:
+          'SmartboxError: smartbox API rejected GET devs/016312604b674d8450/htr_system/power_limit (status=404)',
+        ms: 34,
+      },
+    });
+
+    const { container } = render(Stream);
+    const result = container.querySelector<HTMLElement>('.ms');
+    expect(result?.textContent?.trim()).toBe('404 · 34 ms');
+    expect(result?.getAttribute('title')).toContain('(status=404)');
+  });
+});
+
+describe('NodePanel base mode', () => {
+  test('names the stored mode and puts boost first while it runs', () => {
+    ui.writesEnabled = true;
+    ui.view = 'node';
+    ui.node = { dev_id: 'd1', key: 'htr/2' };
+    ui.homes = [
+      {
+        name: 'Home',
+        devs: [
+          {
+            dev_id: 'd1',
+            name: 'Box',
+            connected: true,
+            away: false,
+            powerLimit: 0,
+            nodes: [
+              {
+                key: 'htr/2',
+                type: 'htr',
+                addr: '2',
+                name: 'Heater',
+                installed: true,
+                lost: false,
+                status: { mode: 'off', boost: true, active: true },
+                setup: {},
+                prog: null,
+                version: null,
+              },
+            ],
+          },
+        ],
+      },
+    ];
+    ui.state = {
+      type: 'state',
+      payload: {
+        mode: 'live',
+        power_limit_min: 1000,
+        power_limit_max: 60000,
+        uptime_s: 1,
+        devices: [
+          {
+            dev_id: 'd1',
+            name: 'Box',
+            connected: true,
+            away: false,
+            power_limit: 0,
+            box_power_limit_available: false,
+            model_id: '0132',
+            sw_version: '1.8.0',
+            serial_number: '10',
+            nodes: [
+              {
+                key: 'htr/2',
+                type: 'htr',
+                addr: '2',
+                name: 'Heater',
+                available: true,
+                revision: 1,
+                units: 'C',
+                target: 20,
+                setpoint_bounds: [5, 30],
+                status: {
+                  mode: 'off',
+                  boost: true,
+                  active: true,
+                  stemp: '20.0',
+                  mtemp: '19.0',
+                },
+                setup: {},
+                prog: null,
+                version: null,
+                profile: null,
+                boost: { available: true, path: 'legacy', active: true },
+                lock: null,
+                controls: [
+                  {
+                    id: 'mode',
+                    label: 'mode',
+                    kind: 'select',
+                    action: 'set_mode',
+                    value: 'off',
+                    group: 'control',
+                    options: [
+                      { label: 'off', value: 'off' },
+                      { label: 'auto', value: 'auto' },
+                    ],
+                  },
+                ],
+                schedule: { kind: 'none', editable: false },
+                deadline: null,
+              },
+            ],
+          },
+        ],
+      },
+    } as unknown as typeof ui.state;
+
+    const { getByRole, getByText } = render(NodePanel);
+
+    expect(getByRole('group', { name: 'Base mode' })).toBeTruthy();
+    expect(getByText('base mode')).toBeTruthy();
+    expect(getByText('base off')).toBeTruthy();
   });
 });
 

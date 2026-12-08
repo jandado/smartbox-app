@@ -203,7 +203,11 @@
               <span class="event">
                 <span class="text">{summaryLine(frame)}</span>
               </span>
-              <span class="ms mono num">{outcome(frame)}</span>
+              <span
+                class="ms mono num"
+                class:failed={Boolean(exchangeOf(frame)?.error)}
+                title={exchangeOf(frame)?.error ?? undefined}
+              >{outcome(frame)}</span>
             </button>
           {/each}
         </div>
@@ -421,9 +425,17 @@
   }
 
   .ms {
+    min-width: 0;
+    overflow: hidden;
     text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: 10px;
     color: var(--text-faint);
+  }
+
+  .ms.failed {
+    color: var(--err);
   }
 
   .empty {

@@ -1,11 +1,11 @@
 services:
   smartbox-app:
-    image: ghcr.io/jandado/smartbox-app:${SMARTBOX_APP_TAG:-0.1.0-rc.1}
+    image: ghcr.io/jandado/smartbox-app:${SMARTBOX_APP_TAG:-0.1.0-rc.2}
     build:
       context: .
       dockerfile: Containerfile
       args:
-        VERSION: ${SMARTBOX_APP_TAG:-0.1.0-rc.1}
+        VERSION: ${SMARTBOX_APP_TAG:-0.1.0-rc.2}
     ports:
       # Keep the UI on the host loopback. For access from another machine,
       # use an SSH tunnel; anything that reaches this port acts as the account.

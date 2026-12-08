@@ -36,13 +36,13 @@ compose commands.
 podman run -d --name smartbox-app \
   -p 127.0.0.1:8765:8765 \
   -v smartbox-app-data:/data \
-  ghcr.io/jandado/smartbox-app:0.1.0-rc.1
+  ghcr.io/jandado/smartbox-app:0.1.0-rc.2
 ```
 
 Open **http://localhost:8765/** and sign in with the account you use in your
 heater brand's app or web portal.
 
-The first image is the `0.1.0-rc.1` pre-release; the final release uses
+The `0.1.0-rc.2` image is the current pre-release; the final release uses
 `0.1.0` and `latest`. The container runs tokenless on its host-loopback publish
 and keeps the refresh token and account prefill in the `smartbox-app-data`
 volume.
@@ -62,8 +62,8 @@ source.
 ```bash
 git clone https://github.com/jandado/smartbox-app
 cd smartbox-app
-podman build --format docker -t smartbox-app:0.1.0-rc.1 .
-# Docker: docker build -f Containerfile -t smartbox-app:0.1.0-rc.1 .
+podman build --format docker -t smartbox-app:0.1.0-rc.2 .
+# Docker: docker build -f Containerfile -t smartbox-app:0.1.0-rc.2 .
 ```
 
 `--format docker` keeps the image healthcheck; Podman's OCI format drops it.
@@ -214,12 +214,12 @@ The container workflow publishes `ghcr.io/jandado/smartbox-app` on `v*` tags.
 Use a PEP 440 tag with a `v` prefix so the image version matches the package:
 
 ```bash
-git tag v0.1.0-rc.1
-git push origin v0.1.0-rc.1
+git tag v0.1.0-rc.2
+git push origin v0.1.0-rc.2
 ```
 
 The workflow runs the full test, lint, type and frontend-build gate before it
-builds the multi-arch image. `0.1.0-rc.1` publishes only the pre-release tag;
+builds the multi-arch image. `0.1.0-rc.2` publishes only the pre-release tag;
 `latest` is reserved for the final `0.1.0`.
 
 ## License

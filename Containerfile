@@ -1,7 +1,7 @@
 # Build a wheel from the committed source (the static bundle is checked in).
 FROM python:3.14.10-slim AS build
 
-ARG VERSION=0.1.0-rc.1
+ARG VERSION=0.1.0-rc.2
 WORKDIR /src
 COPY pyproject.toml README.md LICENSE THIRD_PARTY_NOTICES.md ./
 COPY src ./src
@@ -10,7 +10,7 @@ RUN pip wheel --no-cache-dir --no-deps --wheel-dir /wheels .
 # Runtime image. No Node, compiler or build backend is shipped.
 FROM python:3.14.10-slim
 
-ARG VERSION=0.1.0-rc.1
+ARG VERSION=0.1.0-rc.2
 LABEL org.opencontainers.image.title="smartbox-app" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.description="A local window on the smartbox wire" \

@@ -1,6 +1,6 @@
 [project]
 name = "smartbox-app"
-version = "0.1.0rc1"
+version = "0.1.0rc2"
 description = "A local web UI for the smartbox library: watch the live ws_user and REST traffic, map it to devices, and export the message log."
 readme = "README.md"
 license = "MIT"
@@ -17,7 +17,7 @@ classifiers = [
 ]
 dependencies = [
   "aiohttp>=3.9,<4",
-  "smartbox==3.3.0rc3",
+  "smartbox==3.3.0rc4",
 ]
 
 [project.urls]

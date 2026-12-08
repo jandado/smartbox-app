@@ -408,6 +408,39 @@ describe('state recovery', () => {
     expect(ui.homes[0]?.devs[0]?.nodes).toHaveLength(2);
   });
 
+  test('live device blocks override stale away and power limit in homes', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        jsonResponse({
+          type: 'state',
+          payload: {
+            homes: snapshotFrame().body,
+            devices: [
+              {
+                dev_id: 'd1',
+                name: 'Hall Box',
+                connected: true,
+                away: true,
+                power_limit: 0,
+                box_power_limit_available: true,
+                model_id: null,
+                sw_version: null,
+                serial_number: null,
+                nodes: [],
+              },
+            ],
+          },
+        }),
+      ),
+    );
+
+    await refreshState();
+    const dev = ui.homes[0]?.devs[0];
+    expect(dev?.away).toBe(true);
+    expect(dev?.powerLimit).toBe(0);
+  });
+
   test('a session record applies the server writes toggle', async () => {
     ui.writesEnabled = true;
     vi.stubGlobal(

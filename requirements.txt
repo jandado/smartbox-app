@@ -308,9 +308,9 @@ propcache==0.5.4 \
     # via
     #   aiohttp
     #   yarl
-smartbox==3.3.0rc3 \
-    --hash=sha256:8794f44852ec0948ec011dd3a07210c6d41f10f40b332f76e6841119a33f737f \
-    --hash=sha256:8a61f67711cbc0563ef97d0392ad695817b695173c157b5d2932ed0a3a816d66
+smartbox==3.3.0rc4 \
+    --hash=sha256:0dd840a3643b319f556f2508fda37980f855651ecdec5c6833973685d3d6df14 \
+    --hash=sha256:134a1b69494eedd364fc44b336eb630e8ab8c5cc67976790a318a9fd082fd3d2
     # via smartbox-app
 yarl==1.25.1 \
     --hash=sha256:0136d640dfa9b0523853e411430a99f8a91eca85774c6420285a33b755bc6de3 \

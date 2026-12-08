@@ -199,7 +199,11 @@ function applyUpdate(frame: Frame): Change[] {
   }
 
   if (frame.path === '/mgr/away_status') {
-    const next = (frame.body as { away?: unknown } | null)?.away === true;
+    const body = (frame.body ?? {}) as { away?: unknown };
+    // Away frames carry any subset of {away, enabled, forced}; a frame
+    // without the flag is not evidence that away was cleared.
+    if (!('away' in body)) return [];
+    const next = body.away === true;
     const changes: Change[] = [{ key: 'away', from: dev.away, to: next }];
     dev.away = next;
     return changes;
@@ -673,6 +677,16 @@ export async function refreshState(): Promise<void> {
     ui.state = state;
     const homes = homesFrom(state.payload.homes);
     if (homes?.length) ui.homes = homes;
+    // The homes payload is the login snapshot; the device blocks carry the
+    // live managed state. Apply it after the rebuild so a stale away or power
+    // limit in the snapshot cannot overwrite a frame that already landed.
+    for (const live of state.payload.devices ?? []) {
+      const dev = findDevice(live.dev_id);
+      if (!dev) continue;
+      if (typeof live.away === 'boolean') dev.away = live.away;
+      if (typeof live.power_limit === 'number') dev.powerLimit = live.power_limit;
+      if (typeof live.connected === 'boolean') dev.connected = live.connected;
+    }
   } catch {
     // The live session may be closing; keep the last state.
   }

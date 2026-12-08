@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.0rc2 — 2026-12-08
+
+- Pin `smartbox 3.3.0rc4`. Helki heaters on firmware 1.7+ now carry the integer
+  child-lock payload, and the quick lock toggle works on those nodes.
+- Keep the live `away`, power-limit and node setpoint from `/api/state`; the
+  login snapshot no longer overwrites them after a write.
+- Report `sending` / `confirming` / `settled` in the shared tab bar, so the
+  write state stays visible on Overview, Schedule and Details.
+- Show a compact failed-request result (`404 · N ms`) and keep the full error
+  in the tooltip; label the stored heater mode as base mode.
+
+Requires Python 3.14.2+ and `smartbox` 3.3.0rc4.
+
 ## 0.1.0rc1 — 2026-12-08
 
 First public pre-release.

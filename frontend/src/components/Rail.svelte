@@ -126,7 +126,7 @@
                 <span class="ntop">
                   <span class="nname">{node.name}</span>
                   <span class="ntemp mono num">
-                    {value('stemp', node.status?.stemp)}
+                    {value('stemp', detail?.status?.stemp ?? node.status?.stemp)}
                   </span>
                 </span>
                 <span class="nmeta mono">

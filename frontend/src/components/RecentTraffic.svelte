@@ -1,7 +1,7 @@
 <script lang="ts">
   import { clock } from '../lib/format';
   import { selectFrame, summaryLine, ui } from '../lib/store.svelte';
-  import { channel, exchangeResult } from '../lib/wire';
+  import { channel, exchangeOf, exchangeResult } from '../lib/wire';
   import type { Frame } from '../lib/types';
 
   let {
@@ -49,7 +49,11 @@
         <span class="chip" data-tone={channel(frame).tone}>{channel(frame).label}</span>
       </span>
       <span class="rs mono">{summaryLine(frame)}</span>
-      <span class="res mono num">{exchangeResult(frame)}</span>
+      <span
+        class="res mono num"
+        class:failed={Boolean(exchangeOf(frame)?.error)}
+        title={exchangeOf(frame)?.error ?? undefined}
+      >{exchangeResult(frame)}</span>
       <span class="rn mono num">#{frame.seq}</span>
     </button>
   {:else}
@@ -120,8 +124,16 @@
   }
 
   .res {
+    min-width: 0;
+    overflow: hidden;
     text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--text-faint);
+  }
+
+  .res.failed {
+    color: var(--err);
   }
 
   .rn {

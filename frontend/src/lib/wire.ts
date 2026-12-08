@@ -42,7 +42,8 @@ export function isWrite(frame: RawFrame): boolean {
 export function exchangeResult(frame: RawFrame): string {
   const exchange = exchangeOf(frame);
   if (!exchange) return '';
-  const state = exchange.error ?? 'ok';
+  const status = String(exchange.error ?? '').match(/\bstatus=(\d{3})\b/)?.[1];
+  const state = exchange.error ? (status ?? 'error') : 'ok';
   const ms = exchange.ms < 1 ? '<1' : String(Math.round(exchange.ms));
   return `${state} · ${ms} ms`;
 }

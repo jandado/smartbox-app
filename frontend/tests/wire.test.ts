@@ -66,6 +66,13 @@ test('exchangeResult labels success and failure', () => {
     error: 'SmartboxError: refused',
     ms: 12,
   });
+  const rejected = frame('exchange', {
+    method: 'get_power_limit',
+    path: 'devs/d1/htr_system/power_limit',
+    error: 'SmartboxError: smartbox API rejected GET devs/d1 (status=404)',
+    ms: 34,
+  });
   expect(exchangeResult(ok)).toBe('ok · <1 ms');
-  expect(exchangeResult(failed)).toBe('SmartboxError: refused · 12 ms');
+  expect(exchangeResult(failed)).toBe('error · 12 ms');
+  expect(exchangeResult(rejected)).toBe('404 · 34 ms');
 });

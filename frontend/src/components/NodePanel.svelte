@@ -309,23 +309,37 @@
         <span class="caption">measured</span>
       </div>
       <div class="meta mono" use:pulseOnChange={[status.mode, status.boost, lock?.on, status.window_open]}>
-        <span>{String(status.mode ?? 'unknown')}</span>
+        {#if status.boost === true}
+          <span class="hot">boost</span>
+          <span class="sep">·</span>
+          <span>base {String(status.mode ?? 'unknown')}</span>
+        {:else}
+          <span>{String(status.mode ?? 'unknown')}</span>
+        {/if}
         <span class="sep">·</span>
         <span>{units}</span>
-        {#if status.boost === true}<span class="sep">·</span><span class="hot">boost</span>{/if}
         {#if lock?.on}<span class="sep">·</span><span>locked</span>{/if}
         {#if status.window_open === true}<span class="sep">·</span><span class="warn">window</span>{/if}
       </div>
     </div>
   </div>
 
-  <nav class="tabs" aria-label="Heater view">
-    {#each [['overview', 'Overview'], ['schedule', 'Schedule'], ['details', 'Details']] as [id, label] (id)}
-      <button class="tab" class:on={tab === id} onclick={() => setTab(id as typeof tab)}>
-        {label}
-      </button>
-    {/each}
-  </nav>
+  <div class="tabsbar">
+    <nav class="tabs" aria-label="Heater view">
+      {#each [['overview', 'Overview'], ['schedule', 'Schedule'], ['details', 'Details']] as [id, label] (id)}
+        <button class="tab" class:on={tab === id} onclick={() => setTab(id as typeof tab)}>
+          {label}
+        </button>
+      {/each}
+    </nav>
+    <span class="wstatus mono" data-state={writeState} role="status" aria-live="polite">
+      <span class="wdot" data-state={writeState}></span>
+      {#if writeState === 'sending'}sending
+      {:else if writeState === 'confirming'}confirming
+      {:else if writeState === 'settled'}settled
+      {/if}
+    </span>
+  </div>
 
   {#if ui.writeError}
     <p class="werr" role="alert">{ui.writeError}</p>
@@ -349,28 +363,24 @@
       aria-label="Raise the target"
       title={`${step} ${unitLabel} higher`}>+</button
     >
-    <span class="wstatus mono" data-state={writeState} role="status" aria-live="polite">
-      <span class="wdot" data-state={writeState}></span>
-      {#if writeState === 'sending'}sending
-      {:else if writeState === 'confirming'}confirming
-      {:else if writeState === 'settled'}settled
-      {/if}
-    </span>
   </div>
 
   <div class="controls">
-    <div class="modes" use:pulseOnChange={modeControl?.value}>
-      {#each modeControl?.options ?? [] as option (option.value)}
-        <button
-          class="mode"
-          class:on={String(modeControl?.value) === String(option.value)}
-          aria-pressed={String(modeControl?.value) === String(option.value)}
-          disabled={!canWrite}
-          onclick={() => modeControl && onControlWrite(modeControl.action, option.value)}
-        >
-          {option.label}
-        </button>
-      {/each}
+    <div class="modegroup">
+      <span class="eyebrow">base mode</span>
+      <div class="modes" role="group" aria-label="Base mode" use:pulseOnChange={modeControl?.value}>
+        {#each modeControl?.options ?? [] as option (option.value)}
+          <button
+            class="mode"
+            class:on={String(modeControl?.value) === String(option.value)}
+            aria-pressed={String(modeControl?.value) === String(option.value)}
+            disabled={!canWrite}
+            onclick={() => modeControl && onControlWrite(modeControl.action, option.value)}
+          >
+            {option.label}
+          </button>
+        {/each}
+      </div>
     </div>
     <div class="toggles">
       {#if boost?.available}
@@ -382,8 +392,8 @@
           disabled={!canWrite}
           onclick={toggleBoost}
           title={boost.path === 'mode'
-            ? 'Full boost; the controller uses its stored temperature and duration'
-            : 'Boost through the setup and status path'}
+            ? 'Full boost; overrides the base mode and uses the controller’s stored temperature and duration'
+            : 'Boost; overrides the base mode through the setup and status path'}
         >
           boost
         </button>
@@ -396,7 +406,7 @@
           boost
         </button>
       {/if}
-      {#if lock?.available && lock.kind === 'bool'}
+      {#if lock?.available}
         <button
           class="toggle"
           class:on={lock.on}
@@ -658,11 +668,18 @@
     color: var(--warn);
   }
 
-  .tabs {
+  .tabsbar {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 12px;
     border-bottom: 1px solid var(--rule-soft);
+  }
+
+  .tabs {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 2px;
   }
 
   .tab {
@@ -793,6 +810,13 @@
     border: 1px solid var(--rule-soft);
     border-radius: var(--radius);
     background: var(--bg-panel);
+  }
+
+  .modegroup {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
   }
 
   .modes,
