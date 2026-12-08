@@ -67,6 +67,8 @@ podman build --format docker -t smartbox-app:0.1.0-rc.2 .
 ```
 
 `--format docker` keeps the image healthcheck; Podman's OCI format drops it.
+The container workflow sets `oci-mediatypes: false` for the same reason, so
+the published image keeps its `HEALTHCHECK`.
 
 ## Quick start: source
 

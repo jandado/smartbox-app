@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Build the container image with Docker media types so the image-level
+  `HEALTHCHECK` is retained.
+
 ## 0.1.0rc2 — 2026-12-08
 
 - Pin `smartbox 3.3.0rc4`. Helki heaters on firmware 1.7+ now carry the integer
