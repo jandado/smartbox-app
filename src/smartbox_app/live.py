@@ -478,6 +478,10 @@ class LiveSource:
 
     # --- streaming -------------------------------------------------------
 
+    def backlog(self, since: int = 0) -> list[Frame]:
+        """Frames after ``since``, for one bulk replay message."""
+        return [frame for frame in self.frames if frame.seq > since]
+
     async def subscribe(self, since: int = 0) -> AsyncIterator[Frame]:
         """Yield the backlog after ``since``, then live frames.
 

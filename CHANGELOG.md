@@ -4,6 +4,9 @@
 
 - Build the container image with Docker media types so the image-level
   `HEALTHCHECK` is retained.
+- Replay the captured backlog as one bulk WebSocket message. Replayed frames
+  skip the rail pokes and per-frame state refreshes, so a new browser session
+  catches up quickly.
 
 ## 0.1.0rc2 — 2026-12-08
 

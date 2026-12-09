@@ -322,7 +322,7 @@ function scheduleStateRefresh(): void {
 
 let lastSeq = 0;
 
-export function ingest(raw: RawFrame): void {
+export function ingest(raw: RawFrame, replay = false): void {
   if (typeof raw.seq === 'number') {
     if (raw.seq <= lastSeq) return; // the backlog replay after a reconnect
     lastSeq = raw.seq;
@@ -337,18 +337,19 @@ export function ingest(raw: RawFrame): void {
 
   if (raw.kind === 'snapshot') {
     applySnapshot(frame);
-    scheduleStateRefresh();
+    if (!replay) scheduleStateRefresh();
   } else if (raw.kind === 'update') {
     frame.changes = applyUpdate(frame);
     // Derived controls and schedules come from /api/state; refresh them after
-    // the debounce so the panel matches the frame that just landed.
-    scheduleStateRefresh();
+    // the debounce so the panel matches the frame that just landed. A bulk
+    // replay does one refresh at the end instead.
+    if (!replay) scheduleStateRefresh();
   } else {
     const exchange = exchangeOf(raw);
     if (exchange?.method === 'get_devices') applyDevices(exchange.response);
   }
 
-  pokeTarget(raw);
+  if (!replay) pokeTarget(raw);
   pruneSelection();
   ui.frames.push(frame);
   if (ui.frames.length > 2000) {
@@ -458,6 +459,10 @@ function openSocket(): void {
       if (typeof next.writes_enabled === 'boolean') {
         ui.writesEnabled = next.writes_enabled;
       }
+    } else if (message.type === 'backlog') {
+      const frames = (message as { frames?: RawFrame[] }).frames ?? [];
+      for (const frame of frames) ingest(frame, true);
+      if (frames.length) scheduleStateRefresh();
     } else if (message.type === 'frame') {
       ingest(message as RawFrame);
     }

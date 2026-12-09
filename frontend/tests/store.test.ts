@@ -190,6 +190,21 @@ describe('store frame ingestion and filtering', () => {
       body: { stemp: '22.0' },
     });
     ingest(snapshotFrame(5));
+    ingest(
+      {
+        type: 'frame',
+        seq: 6,
+        ts: '2026-12-07T00:00:06.000Z',
+        dir: 'in',
+        kind: 'update',
+        channel: 'ws',
+        dev_id: 'd1',
+        path: '/htr/0/status',
+        origin: { dev_id: 'd1', node_type: 'htr', addr: '0', slot: 'status', managed: null },
+        body: { stemp: '23.0' },
+      },
+      true,
+    );
     expect(ui.pokes).toEqual({ 'd1|htr/0': 2, 'd1|': 1 });
   });
 

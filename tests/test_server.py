@@ -47,6 +47,9 @@ class FakeLive:
     def state_record(self) -> dict[str, Any]:
         return {"type": "state", "payload": {"mode": "live", "devices": []}}
 
+    def backlog(self, since: int = 0) -> list[Frame]:
+        return [frame for frame in self.frames if frame.seq > since]
+
     async def subscribe(self, since: int = 0):
         for frame in self.frames:
             if frame.seq > since:
@@ -94,9 +97,10 @@ async def test_ws_streams_frames(aiohttp_client):
         hello = await ws.receive_json()
         assert hello["type"] == "session"
         message = await ws.receive_json()
-        assert message["type"] == "frame"
-        assert message["raw"] == '{"event":"update"}'
-        assert message["origin"]["dev_id"] == "d1"
+        assert message["type"] == "backlog"
+        assert len(message["frames"]) == 1
+        assert message["frames"][0]["raw"] == '{"event":"update"}'
+        assert message["frames"][0]["origin"]["dev_id"] == "d1"
 
 
 async def test_state_and_export(aiohttp_client):

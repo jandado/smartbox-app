@@ -350,6 +350,18 @@ def create_app(
                 after = int(since)
             except ValueError:
                 after = 0
+            backlog = active.backlog(after)
+            if backlog:
+                try:
+                    await ws.send_json(
+                        {
+                            "type": "backlog",
+                            "frames": [_event_record(event) for event in backlog],
+                        }
+                    )
+                except ConnectionResetError, RuntimeError:
+                    return ws
+                after = backlog[-1].seq
             async for event in active.subscribe(after):
                 if ws.closed:
                     break
