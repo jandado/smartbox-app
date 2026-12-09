@@ -442,7 +442,29 @@ describe('state recovery', () => {
                 model_id: null,
                 sw_version: null,
                 serial_number: null,
-                nodes: [],
+                nodes: [
+                  {
+                    key: 'htr/0',
+                    type: 'htr',
+                    addr: '0',
+                    name: 'Living',
+                    available: true,
+                    revision: 2,
+                    units: 'C',
+                    target: 16,
+                    setpoint_bounds: [5, 30],
+                    status: { active: true, power: '1200', stemp: '16.0' },
+                    setup: {},
+                    prog: null,
+                    version: null,
+                    profile: null,
+                    boost: null,
+                    lock: null,
+                    controls: [],
+                    schedule: { kind: 'none', editable: false },
+                    deadline: null,
+                  },
+                ],
               },
             ],
           },
@@ -454,6 +476,7 @@ describe('state recovery', () => {
     const dev = ui.homes[0]?.devs[0];
     expect(dev?.away).toBe(true);
     expect(dev?.powerLimit).toBe(0);
+    expect(dev?.nodes[0]?.status).toMatchObject({ active: true, power: '1200' });
   });
 
   test('a session record applies the server writes toggle', async () => {

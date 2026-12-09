@@ -691,6 +691,16 @@ export async function refreshState(): Promise<void> {
       if (typeof live.away === 'boolean') dev.away = live.away;
       if (typeof live.power_limit === 'number') dev.powerLimit = live.power_limit;
       if (typeof live.connected === 'boolean') dev.connected = live.connected;
+      for (const liveNode of live.nodes ?? []) {
+        const node = dev.nodes.find((item) => item.key === liveNode.key);
+        if (!node) continue;
+        if (liveNode.status) node.status = liveNode.status;
+        if (liveNode.setup) node.setup = liveNode.setup;
+        if (liveNode.version) node.version = liveNode.version;
+        if (liveNode.prog !== undefined) node.prog = liveNode.prog;
+        if (typeof liveNode.available === 'boolean') node.lost = !liveNode.available;
+        if (typeof liveNode.name === 'string') node.name = liveNode.name;
+      }
     }
   } catch {
     // The live session may be closing; keep the last state.
