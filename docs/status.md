@@ -1,9 +1,11 @@
 # smartbox-app status
 
-*Updated 2026-12-08. Keep this short and prune as items close.*
+*Updated 2026-12-14. Keep this short and prune as items close.*
 
 ## Current
 
+- `0.1.0` is the first stable release; the `v0.1.0` container tag publishes
+  `0.1.0`, `0.1` and `latest` to GHCR.
 - Live-only. Replay, trace upload, source switching and the state timeline are
   removed.
 - The library exposes an optional raw WS frame observer and a REST exchange

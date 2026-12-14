@@ -1,12 +1,19 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 — 2026-12-14
 
-- Build the container image with Docker media types so the image-level
-  `HEALTHCHECK` is retained.
+First stable release.
+
+- Pin `smartbox 3.3.0`, the final library release paired with the app.
+- Keep node health in sync with the live status, so the overview health dot
+  follows connection changes without a manual refresh.
 - Replay the captured backlog as one bulk WebSocket message. Replayed frames
   skip the rail pokes and per-frame state refreshes, so a new browser session
   catches up quickly.
+- Build the container image with Docker media types so the image-level
+  `HEALTHCHECK` is retained.
+
+Requires Python 3.14.2+ and `smartbox` 3.3.0.
 
 ## 0.1.0rc2 — 2026-12-08
 
